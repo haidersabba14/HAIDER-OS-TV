@@ -83,7 +83,8 @@ public class ReceiverServerService extends Service {
         if("VOLUME_DOWN".equals(cmd)){audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,AudioManager.ADJUST_LOWER,0);return "volume_down";}
         if("MUTE".equals(cmd)){audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,AudioManager.ADJUST_TOGGLE_MUTE,0);return "mute";}
         if("HOME".equals(cmd))return HaiderAccessibilityService.action(1)?"home":"ERROR_accessibility_service_required";
-        if("UP".equals(cmd))cmd="SWIPE_UP"; if("DOWN".equals(cmd))cmd="SWIPE_DOWN"; if("LEFT".equals(cmd))cmd="SWIPE_LEFT"; if("RIGHT".equals(cmd))cmd="SWIPE_RIGHT";\n        if("OK".equals(cmd)||"CLICK".equals(cmd))return HaiderAccessibilityService.clickFocused()?"click":"ERROR_accessibility_service_required";
+        if("UP".equals(cmd))cmd="SWIPE_UP"; if("DOWN".equals(cmd))cmd="SWIPE_DOWN"; if("LEFT".equals(cmd))cmd="SWIPE_LEFT"; if("RIGHT".equals(cmd))cmd="SWIPE_RIGHT";
+        if("OK".equals(cmd)||"CLICK".equals(cmd))return HaiderAccessibilityService.clickFocused()?"click":"ERROR_accessibility_service_required";
         if("BACK".equals(cmd))return HaiderAccessibilityService.action(2)?"back":"ERROR_accessibility_service_required";
         if(cmd.startsWith("SWIPE_")){return HaiderAccessibilityService.swipe(cmd)?"swipe":"ERROR_accessibility_service_required";}
         if("TEXT".equals(cmd)){String text=value(json,"text");return HaiderAccessibilityService.typeText(text)?"text":"ERROR_accessibility_service_required";}
