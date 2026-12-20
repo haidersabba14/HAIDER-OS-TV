@@ -66,9 +66,7 @@ public class ReceiverServerService extends Service {
             String token=header(headers,"X-Haider-Token");
             String expected=getSharedPreferences("receiver",0).getString("pin","");
             int status=200;String response;
-            if(path.equals("/info")&&method.equals("GET")){
-                response="{\"name\":\"HAIDER Remote Receiver\",\"protocol\":1,\"paired\":true}";
-            }else if(!expected.equals(token)){status=401;response="{\"error\":\"unauthorized\"}";}
+            if(!expected.equals(token)){status=401;response="{\"error\":\"unauthorized\"}";}
             else if(path.equals("/info")&&method.equals("GET")){response=deviceInfo();}
             else if(path.equals("/apps")&&method.equals("GET")){response=listApps();}
             else if(path.equals("/command")&&method.equals("POST")){String json=new String(body.toByteArray(),"UTF-8");String cmd=value(json,"key");String result=command(cmd,json);if(result.startsWith("ERROR")){status=400;response="{\"error\":\""+result+"\"}";}else response="{\"ok\":true,\"result\":\""+result+"\"}";}
@@ -92,7 +90,27 @@ public class ReceiverServerService extends Service {
         if("LAUNCH".equals(cmd)){String pkg=value(json,"package");Intent i=getPackageManager().getLaunchIntentForPackage(pkg);if(i==null)return "ERROR_app_not_found";i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(i);return "launched";}
         return "ERROR_unsupported_command";
     }
-    private String deviceInfo(){\n        android.app.ActivityManager.MemoryInfo mi=new android.app.ActivityManager.MemoryInfo();\n        ((android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);\n        WifiManager wm=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);\n        String ip=""; if(wm!=null&&wm.isWifiEnabled())ip=android.text.format.Formatter.formatIpAddress(wm.getConnectionInfo().getIpAddress());\n        String model=android.os.Build.MANUFACTURER+" "+android.os.Build.MODEL;\n        return "{\\\"name\\\":\\\"HAIDER Remote Receiver\\\",\\\"model\\\":\\\""+model.replace("\\","").replace("\\\"","")+"\\\",\\\"android\\\":\\\""+Build.VERSION.RELEASE+"\\\",\\\"sdk\\\":"+Build.VERSION.SDK_INT+",\\\"ip\\\":\\\""+ip+"\\\",\\\"ram_total_mb\\\":"+((mi.totalMem/1024/1024))+",\\\"ram_free_mb\\\":"+((mi.availMem/1024/1024))+",\\\"uptime_seconds\\\":"+ (SystemClock.elapsedRealtime()/1000)+"}";\n    }\n    private String listApps(){
+    private String deviceInfo(){
+        android.app.ActivityManager.MemoryInfo mi=new android.app.ActivityManager.MemoryInfo();
+        ((android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);
+        WifiManager wm=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
+        String ip="";
+        if(wm!=null&&wm.isWifiEnabled())ip=android.text.format.Formatter.formatIpAddress(wm.getConnectionInfo().getIpAddress());
+        String model=android.os.Build.MANUFACTURER+" "+android.os.Build.MODEL;
+        org.json.JSONObject json=new org.json.JSONObject();
+        try {
+            json.put("name","HAIDER Remote Receiver");
+            json.put("model",model);
+            json.put("android",Build.VERSION.RELEASE);
+            json.put("sdk",Build.VERSION.SDK_INT);
+            json.put("ip",ip);
+            json.put("ram_total_mb",mi.totalMem/1024/1024);
+            json.put("ram_free_mb",mi.availMem/1024/1024);
+            json.put("uptime_seconds",SystemClock.elapsedRealtime()/1000);
+        } catch(Exception ignored) {}
+        return json.toString();
+    }
+    private String listApps(){
         ArrayList<String> items=new ArrayList<>();
         for(android.content.pm.ApplicationInfo a:getPackageManager().getInstalledApplications(0)){
             if(getPackageManager().getLaunchIntentForPackage(a.packageName)!=null){
