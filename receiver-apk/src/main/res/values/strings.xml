@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">HAIDER Remote Receiver</string>
+    <string name="accessibility_description">Allows HAIDER Remote to perform navigation and touch gestures when enabled by the device owner.</string>
+</resources>
