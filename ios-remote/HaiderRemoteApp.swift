@@ -14,10 +14,10 @@ struct RemoteView: View {
     @State private var isSending = false
     @State private var showSettings = false
 
-    private let background = Color(red: 0.035, green: 0.043, blue: 0.060)
-    private let panel = Color(red: 0.075, green: 0.086, blue: 0.108)
-    private let gold = Color(red: 0.88, green: 0.69, blue: 0.36)
-    private let muted = Color(red: 0.61, green: 0.64, blue: 0.69)
+    private let background = Color(red: 0.018, green: 0.035, blue: 0.075)
+    private let panel = Color(red: 0.045, green: 0.085, blue: 0.145)
+    private let accent = Color(red: 0.27, green: 0.82, blue: 0.94)
+    private let muted = Color(red: 0.61, green: 0.72, blue: 0.82)
 
     var body: some View {
         ZStack {
@@ -28,7 +28,7 @@ struct RemoteView: View {
 
                     HStack(spacing: 10) {
                         Circle()
-                            .fill(status == "تم إرسال الأمر" ? Color.green : gold)
+                            .fill(status == "تم إرسال الأمر" ? Color.green : accent)
                             .frame(width: 9, height: 9)
                         Text(status)
                             .font(.system(size: 13, weight: .medium))
@@ -36,7 +36,7 @@ struct RemoteView: View {
                             .lineLimit(2)
                         Spacer(minLength: 0)
                         if isSending {
-                            ProgressView().tint(gold)
+                            ProgressView().tint(accent)
                         }
                     }
                     .padding(15)
@@ -58,7 +58,7 @@ struct RemoteView: View {
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 82)
                                     .background(
-                                        LinearGradient(colors: [Color(red: 1, green: 0.85, blue: 0.57), gold],
+                                        LinearGradient(colors: [Color(red: 0.88, green: 0.97, blue: 1.0), accent],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing),
                                         in: RoundedRectangle(cornerRadius: 23)
                                     )
@@ -71,7 +71,7 @@ struct RemoteView: View {
                     }
                     .padding(16)
                     .background(panel, in: RoundedRectangle(cornerRadius: 30))
-                    .overlay(RoundedRectangle(cornerRadius: 30).stroke(gold.opacity(0.16), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 30).stroke(accent.opacity(0.16), lineWidth: 1))
 
                     HStack(spacing: 12) {
                         utilityButton("speaker.plus.fill", title: "رفع الصوت", command: "VOLUME_UP")
@@ -81,7 +81,7 @@ struct RemoteView: View {
                     Button { showSettings = true } label: {
                         Label("إعدادات الاتصال", systemImage: "wifi")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(gold)
+                            .foregroundStyle(accent)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(panel, in: RoundedRectangle(cornerRadius: 18))
@@ -107,7 +107,7 @@ struct RemoteView: View {
                 Text("HAIDER")
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .tracking(6)
-                    .foregroundStyle(gold)
+                    .foregroundStyle(accent)
                 Text("REMOTE")
                     .font(.system(size: 34, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
@@ -119,10 +119,10 @@ struct RemoteView: View {
             Spacer()
             Image(systemName: "dot.radiowaves.left.and.right")
                 .font(.system(size: 25, weight: .medium))
-                .foregroundStyle(gold)
+                .foregroundStyle(accent)
                 .frame(width: 62, height: 62)
                 .background(panel, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(gold.opacity(0.25), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(accent.opacity(0.25), lineWidth: 1))
         }
         .padding(.vertical, 8)
     }
@@ -143,7 +143,7 @@ struct RemoteView: View {
                         showSettings = false
                         send("HOME")
                     }
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(accent)
                     Text("اعرض شاشة Phone Remote على التلفزيون وخذ منها عنوان IP ورمز الاقتران الفعليين. لا تستخدم عنواناً أو رمزاً تخمينياً.")
                         .font(.footnote)
                 }
@@ -168,11 +168,11 @@ struct RemoteView: View {
         Button { send(command) } label: {
             Image(systemName: symbol)
                 .font(.system(size: 25, weight: .bold))
-                .foregroundStyle(gold)
+                .foregroundStyle(accent)
                 .frame(maxWidth: .infinity)
                 .frame(height: 70)
                 .background(background, in: RoundedRectangle(cornerRadius: 21))
-                .overlay(RoundedRectangle(cornerRadius: 21).stroke(gold.opacity(0.13), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 21).stroke(accent.opacity(0.13), lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(isSending)
@@ -184,11 +184,11 @@ struct RemoteView: View {
                 Image(systemName: symbol).font(.system(size: 21, weight: .semibold))
                 Text(title).font(.system(size: 12, weight: .semibold))
             }
-            .foregroundStyle(gold)
+            .foregroundStyle(accent)
             .frame(maxWidth: .infinity)
             .frame(height: 76)
             .background(panel, in: RoundedRectangle(cornerRadius: 19))
-            .overlay(RoundedRectangle(cornerRadius: 19).stroke(gold.opacity(0.13), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 19).stroke(accent.opacity(0.13), lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(isSending)
