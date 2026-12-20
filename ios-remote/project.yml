@@ -14,9 +14,8 @@ targets:
         NSBonjourServices:
           - _haiderremote._tcp.
     sources:
-      - path: .
-        excludes:
-          - project.yml
+      - path: HaiderRemoteApp.swift
+        type: file
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haider.HAIDERRemote
