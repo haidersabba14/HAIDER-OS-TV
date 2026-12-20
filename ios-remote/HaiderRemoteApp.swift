@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct HaiderRemoteApp: App {
@@ -13,6 +14,7 @@ struct RemoteView: View {
     @State private var status = "اربط الآيفون بالمستقبل"
     @State private var isSending = false
     @State private var showSettings = false
+    @State private var showHelp = false
 
     private let background = Color(red: 0.018, green: 0.035, blue: 0.075)
     private let panel = Color(red: 0.045, green: 0.085, blue: 0.145)
@@ -88,7 +90,16 @@ struct RemoteView: View {
                     }
                     .buttonStyle(.plain)
 
-                    Text("يجب تشغيل Phone Remote Receiver على التلفزيون، وأن يكون الآيفون والتلفزيون على شبكة Wi-Fi نفسها.")
+
+                    Button { showHelp = true } label: {
+                        Label("دليل الاستخدام والميزات", systemImage: "questionmark.circle")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(muted)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
+\n                    Text("يجب تشغيل Phone Remote Receiver على التلفزيون، وأن يكون الآيفون والتلفزيون على شبكة Wi-Fi نفسها.")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(muted)
@@ -98,7 +109,7 @@ struct RemoteView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showSettings) { settingsSheet }
+        .sheet(isPresented: $showSettings) { settingsSheet }\n        .sheet(isPresented: $showHelp) { helpSheet }
     }
 
     private var header: some View {
@@ -125,6 +136,35 @@ struct RemoteView: View {
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(accent.opacity(0.25), lineWidth: 1))
         }
         .padding(.vertical, 8)
+    }
+
+
+    private var helpSheet: some View {
+        NavigationStack {
+            List {
+                Section("التحكم") {
+                    Label("لوحة الاتجاهات: تحريك التحديد", systemImage: "arrow.up.left.and.arrow.down.right")
+                    Label("لوحة اللمس: اسحب للاتجاه واضغط للاختيار", systemImage: "hand.draw")
+                    Label("HOME و BACK: الرئيسية والرجوع", systemImage: "house")
+                    Label("VOL + و VOL −: مستوى الصوت", systemImage: "speaker.wave.2")
+                }
+                Section("الاتصال") {
+                    Text("شغّل Phone Remote من تطبيق HAIDER OS TV، ثم انسخ IP ورمز الاقتران من شاشة التلفزيون. يجب أن يكون الجهازان على شبكة Wi-Fi نفسها.")
+                    Text("إذا انقطع الاتصال، تأكد أن المستقبل ما زال مفعّلاً وأن عنوان IP لم يتغير.")
+                }
+                Section("حدود المستقبل الحالي") {
+                    Text("يدعم المستقبل أوامر التنقل والاختيار والصوت فقط. لا يدعم حالياً زر الطاقة أو كتم الصوت أو لوحة مفاتيح لإدخال النصوص أو التحكم بأجهزة HDMI.")
+                }
+            }
+            .navigationTitle("دليل HAIDER Remote")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("إغلاق") { showHelp = false }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
     }
 
     private var settingsSheet: some View {
