@@ -10,18 +10,11 @@ targets:
     type: application
     platform: iOS
     info:
-      properties:
-        NSBonjourServices:
-          - _haiderremote._tcp.
+      path: Info.plist
     sources:
-      - path: HaiderRemoteApp.swift
-        type: file
+      - HaiderRemoteApp.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haider.HAIDERRemote
-        INFOPLIST_KEY_CFBundleDisplayName: HAIDER Remote
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: يستخدم الشبكة المحلية للاتصال بالرسيفر.
-        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
-        GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: '1'
         CODE_SIGN_STYLE: Manual
