@@ -9,6 +9,10 @@ targets:
   HAIDERRemote:
     type: application
     platform: iOS
+    info:
+      properties:
+        NSBonjourServices:
+          - _haiderremote._tcp.
     sources:
       - HaiderRemoteApp.swift
     settings:
