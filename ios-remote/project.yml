@@ -14,12 +14,14 @@ targets:
         NSBonjourServices:
           - _haiderremote._tcp.
     sources:
-      - path: HaiderRemoteApp.swift
+      - path: .
+        excludes:
+          - project.yml
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haider.HAIDERRemote
         INFOPLIST_KEY_CFBundleDisplayName: HAIDER Remote
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: يستخدم الشبكة المحلية للاتصال بتلفزيون HAIDER OS TV.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: يستخدم الشبكة المحلية للاتصال بالرسيفر.
         INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: '1'
