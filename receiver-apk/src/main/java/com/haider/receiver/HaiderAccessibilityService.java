@@ -13,7 +13,7 @@ public class HaiderAccessibilityService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e){}
     @Override public void onInterrupt(){}
     @Override public void onDestroy(){if(instance==this)instance=null;super.onDestroy();}
-    public static boolean action(int a){return instance!=null&&instance.performGlobalAction(a==1?GLOBAL_ACTION_HOME:GLOBAL_ACTION_BACK);}
+    public static boolean action(int a){return instance!=null&&instance.performGlobalAction(a==1?GLOBAL_ACTION_HOME:GLOBAL_ACTION_BACK);}\n    public static boolean clickFocused(){\n        if(instance==null)return false; AccessibilityNodeInfo root=instance.getRootInActiveWindow(); if(root==null)return false;\n        AccessibilityNodeInfo node=root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);\n        if(node==null)node=root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);\n        if(node==null)return false; return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);\n    }
     public static boolean swipe(String cmd){
         if(instance==null)return false;
         android.graphics.Rect r=new android.graphics.Rect();instance.getWindowManager().getDefaultDisplay();
