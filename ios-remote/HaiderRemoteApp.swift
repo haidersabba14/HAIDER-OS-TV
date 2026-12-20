@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 import Network
 
+// HAIDER REMOTE ULTIMATE: app launcher, touchpad and receiver monitoring.
+
 @main
 struct HaiderRemoteApp: App {
     var body: some Scene {
