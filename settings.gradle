@@ -3,3 +3,5 @@ dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_P
 rootProject.name='HAIDER-OS-TV'
 include ':app'
 include ':android-remote'
+
+include ':receiver-apk'
