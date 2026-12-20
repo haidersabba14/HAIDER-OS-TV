@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Network
 
 @main
 struct HaiderRemoteApp: App {
@@ -15,6 +16,7 @@ struct RemoteView: View {
     @State private var isSending = false
     @State private var showSettings = false
     @State private var showHelp = false
+    @StateObject private var discovery = ReceiverDiscovery()
 
     private let background = Color(red: 0.018, green: 0.035, blue: 0.075)
     private let panel = Color(red: 0.045, green: 0.085, blue: 0.145)
@@ -78,6 +80,19 @@ struct RemoteView: View {
                     HStack(spacing: 12) {
                         utilityButton("speaker.plus.fill", title: "رفع الصوت", command: "VOLUME_UP")
                         utilityButton("speaker.minus.fill", title: "خفض الصوت", command: "VOLUME_DOWN")
+                    }
+
+                    Button { discovery.start(); status = "جاري البحث عن الرسيفر على Wi-Fi..." } label: {
+                        Label("البحث التلقائي عن الرسيفر", systemImage: "dot.radiowaves.left.and.right")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(accent)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(panel, in: RoundedRectangle(cornerRadius: 18))
+                    }
+                    .buttonStyle(.plain)
+                    .onChange(of: discovery.foundIP) { newIP in
+                        if let newIP { ip = newIP; status = "تم العثور على الرسيفر: \\(newIP)"; discovery.stop() }
                     }
 
                     Button { showSettings = true } label: {
@@ -279,5 +294,50 @@ struct RemoteView: View {
                 }
             }
         }.resume()
+    }
+}
+
+
+@MainActor
+final class ReceiverDiscovery: ObservableObject {
+    @Published var foundIP: String?
+    private var browser: NWBrowser?
+    private var connection: NWConnection?
+
+    func start() {
+        stop()
+        foundIP = nil
+        let params = NWParameters.tcp
+        let next = NWBrowser(for: .bonjour(type: "_haiderremote._tcp.", domain: nil), using: params)
+        browser = next
+        next.browseResultsChangedHandler = { [weak self] results, _ in
+            guard let self, let result = results.first(where: { item in
+                if case let .service(name, _, _, _) = item.endpoint { return name == "HAIDER-OS-TV" }
+                return false
+            }) else { return }
+            let conn = NWConnection(to: result.endpoint, using: .tcp)
+            self.connection = conn
+            conn.stateUpdateHandler = { [weak self, weak conn] state in
+                guard let self, let conn, case .ready = state,
+                      let path = conn.currentPath,
+                      case let .hostPort(host, _) = path.remoteEndpoint else { return }
+                let value: String
+                switch host {
+                case .ipv4(let address): value = address.debugDescription
+                case .ipv6(let address): value = address.debugDescription
+                default: return
+                }
+                Task { @MainActor in self.foundIP = value }
+            }
+            conn.start(queue: .main)
+        }
+        next.start(queue: .main)
+    }
+
+    func stop() {
+        browser?.cancel()
+        browser = nil
+        connection?.cancel()
+        connection = nil
     }
 }
