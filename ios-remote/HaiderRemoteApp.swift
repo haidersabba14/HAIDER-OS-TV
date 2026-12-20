@@ -115,7 +115,7 @@ struct RemoteView: View {
                     }
                     .buttonStyle(.plain)
 
-                    Text("يجب تشغيل Phone Remote Receiver على التلفزيون، وأن يكون الآيفون والتلفزيون على شبكة Wi-Fi نفسها.")
+                    Text("يجب تثبيت HAIDER Remote Receiver APK على الرسيفر، وأن يكون الآيفون والرسيفر على شبكة Wi-Fi نفسها.")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(muted)
@@ -166,7 +166,7 @@ struct RemoteView: View {
                     Label("VOL + و VOL −: مستوى الصوت", systemImage: "speaker.wave.2")
                 }
                 Section("الاتصال") {
-                    Text("شغّل Phone Remote من تطبيق HAIDER OS TV، ثم انسخ IP ورمز الاقتران من شاشة التلفزيون. يجب أن يكون الجهازان على شبكة Wi-Fi نفسها.")
+                    Text("ثبّت HAIDER Remote Receiver APK على رسيفر Android وافتحه، ثم استخدم عنوان IP ورمز الاقتران الظاهرين على الشاشة. يجب أن يكون الجهازان على شبكة Wi-Fi نفسها.")
                     Text("إذا انقطع الاتصال، تأكد أن المستقبل ما زال مفعّلاً وأن عنوان IP لم يتغير.")
                 }
                 Section("حدود المستقبل الحالي") {
@@ -314,7 +314,7 @@ final class ReceiverDiscovery: ObservableObject {
         browser = next
         next.browseResultsChangedHandler = { [weak self] results, _ in
             guard let self, let result = results.first(where: { item in
-                if case let .service(name, _, _, _) = item.endpoint { return name == "HAIDER-OS-TV" }
+                if case let .service(name, _, _, _) = item.endpoint { return name == "HAIDER-REMOTE-RECEIVER" }
                 return false
             }) else { return }
             let conn = NWConnection(to: result.endpoint, using: .tcp)
