@@ -92,7 +92,7 @@ struct RemoteView: View {
                     }
                     .buttonStyle(.plain)
                     .onChange(of: discovery.foundIP) { newIP in
-                        if let newIP { ip = newIP; status = "تم العثور على الرسيفر: \\(newIP)"; discovery.stop() }
+                        if let newIP { ip = newIP; status = "تم العثور على الرسيفر: \(newIP)"; discovery.stop() }
                     }
 
                     Button { showSettings = true } label: {
@@ -114,7 +114,8 @@ struct RemoteView: View {
                             .padding(.vertical, 12)
                     }
                     .buttonStyle(.plain)
-\n                    Text("يجب تشغيل Phone Remote Receiver على التلفزيون، وأن يكون الآيفون والتلفزيون على شبكة Wi-Fi نفسها.")
+
+                    Text("يجب تشغيل Phone Remote Receiver على التلفزيون، وأن يكون الآيفون والتلفزيون على شبكة Wi-Fi نفسها.")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(muted)
@@ -124,7 +125,8 @@ struct RemoteView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showSettings) { settingsSheet }\n        .sheet(isPresented: $showHelp) { helpSheet }
+        .sheet(isPresented: $showSettings) { settingsSheet }
+        .sheet(isPresented: $showHelp) { helpSheet }
     }
 
     private var header: some View {
