@@ -1,13 +1,14 @@
-name: Build Android Remote APK
+name: Build HAIDER Remote APKs
 on:
   workflow_dispatch:
   push:
     paths:
       - 'android-remote/**'
+      - 'receiver-apk/**'
       - '.github/workflows/android-remote.yml'
       - 'settings.gradle'
 jobs:
-  remote:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +19,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Android SDK
+      - name: Install Android SDK
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
-      - run: gradle :android-remote:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+      - name: Build standalone receiver APK
+        run: gradle :receiver-apk:assembleDebug --no-daemon
+      - name: Upload standalone receiver APK
+        uses: actions/upload-artifact@v4
         with:
-          name: HAIDER-Remote-Android-APK
+          name: HAIDER-Remote-Receiver-APK
+          path: receiver-apk/build/outputs/apk/debug/receiver-apk-debug.apk
+          if-no-files-found: error
+      - name: Build legacy remote APK
+        run: gradle :android-remote:assembleDebug --no-daemon
+      - name: Upload legacy remote APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAIDER-Remote-Legacy-APK
           path: android-remote/build/outputs/apk/debug/android-remote-debug.apk
           if-no-files-found: error
