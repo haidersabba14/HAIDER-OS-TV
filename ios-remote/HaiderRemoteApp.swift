@@ -16,6 +16,8 @@ struct RemoteView: View {
     @State private var isSending = false
     @State private var showSettings = false
     @State private var showHelp = false
+    @State private var installedApps: [RemoteApp] = []
+    @State private var monitorText = "لم يتم جلب معلومات الرسيفر بعد."
     @StateObject private var discovery = ReceiverDiscovery()
 
     private let background = Color(red: 0.018, green: 0.035, blue: 0.075)
@@ -81,6 +83,58 @@ struct RemoteView: View {
                         utilityButton("speaker.plus.fill", title: "رفع الصوت", command: "VOLUME_UP")
                         utilityButton("speaker.minus.fill", title: "خفض الصوت", command: "VOLUME_DOWN")
                     }
+
+                    VStack(spacing: 10) {
+                        Text("TOUCHPAD").font(.system(size: 12, weight: .bold)).tracking(3).foregroundStyle(accent)
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 22).fill(panel)
+                            VStack(spacing: 8) {
+                                Image(systemName: "hand.draw").font(.system(size: 30))
+                                Text("اسحب للتحريك واضغط OK للاختيار").font(.system(size: 13, weight: .medium))
+                            }.foregroundStyle(muted)
+                        }
+                        .frame(height: 145)
+                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(accent.opacity(0.25), lineWidth: 1))
+                        .contentShape(RoundedRectangle(cornerRadius: 22))
+                        .gesture(DragGesture(minimumDistance: 18).onEnded { value in
+                            let dx = value.translation.width, dy = value.translation.height
+                            if abs(dx) > abs(dy) { send(dx < 0 ? "SWIPE_LEFT" : "SWIPE_RIGHT") }
+                            else { send(dy < 0 ? "SWIPE_UP" : "SWIPE_DOWN") }
+                        })
+                        .onTapGesture { send("OK") }
+                    }
+                    .padding(15).background(panel.opacity(0.65), in: RoundedRectangle(cornerRadius: 26))
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("إدارة التطبيقات").font(.headline).foregroundStyle(.white)
+                            Spacer()
+                            Button("تحديث") { fetchApps() }.foregroundStyle(accent)
+                        }
+                        if installedApps.isEmpty {
+                            Text("اضغط تحديث لعرض تطبيقات الرسيفر").font(.footnote).foregroundStyle(muted)
+                        } else {
+                            ForEach(installedApps) { app in
+                                Button { send("LAUNCH", extra: ["package": app.package]) } label: {
+                                    HStack {
+                                        Image(systemName: "app.fill").foregroundStyle(accent)
+                                        Text(app.name).foregroundStyle(.white)
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right").foregroundStyle(muted)
+                                    }.padding(10).background(background, in: RoundedRectangle(cornerRadius: 12))
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }.padding(15).background(panel, in: RoundedRectangle(cornerRadius: 22))
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("مراقبة الرسيفر").font(.headline).foregroundStyle(.white)
+                            Spacer()
+                            Button("تحديث الحالة") { fetchInfo() }.foregroundStyle(accent)
+                        }
+                        Text(monitorText).font(.footnote).foregroundStyle(muted).textSelection(.enabled)
+                    }.padding(15).frame(maxWidth: .infinity, alignment: .leading).background(panel, in: RoundedRectangle(cornerRadius: 22))
 
                     Button { discovery.start(); status = "جاري البحث عن الرسيفر على Wi-Fi..." } label: {
                         Label("البحث التلقائي عن الرسيفر", systemImage: "dot.radiowaves.left.and.right")
@@ -251,7 +305,50 @@ struct RemoteView: View {
         .disabled(isSending)
     }
 
-    private func send(_ command: String) {
+
+    private func receiverURL(_ path: String) -> URL? {
+        let cleanIP = ip.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !pin.isEmpty else { return nil }
+        return URL(string: "http://\(cleanIP):8765\(path)")
+    }
+
+    private func fetchApps() {
+        guard let url = receiverURL("/apps") else { status = "أدخل IP ورمز الاقتران أولاً"; showSettings = true; return }
+        var request = URLRequest(url: url); request.setValue(pin, forHTTPHeaderField: "X-Haider-Token")
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            DispatchQueue.main.async {
+                guard error == nil, let data, let http = response as? HTTPURLResponse, http.statusCode == 200,
+                      let result = try? JSONDecoder().decode(AppListResponse.self, from: data) else {
+                    status = "تعذر جلب التطبيقات. تحقق من الاتصال والصلاحيات."; return
+                }
+                installedApps = result.apps.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                status = "تم تحميل \(installedApps.count) تطبيق"
+            }
+        }.resume()
+    }
+
+    private func fetchInfo() {
+        guard let url = receiverURL("/info") else { status = "أدخل IP ورمز الاقتران أولاً"; showSettings = true; return }
+        var request = URLRequest(url: url); request.setValue(pin, forHTTPHeaderField: "X-Haider-Token")
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            DispatchQueue.main.async {
+                guard error == nil, let data, let http = response as? HTTPURLResponse, http.statusCode == 200,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    monitorText = "تعذر قراءة معلومات الرسيفر."; return
+                }
+                let model = json["model"] as? String ?? "غير معروف"
+                let android = json["android"] as? String ?? "?"
+                let sdk = json["sdk"] as? Int ?? 0
+                let address = json["ip"] as? String ?? "?"
+                let total = json["ram_total_mb"] as? Int ?? 0
+                let free = json["ram_free_mb"] as? Int ?? 0
+                let uptime = json["uptime_seconds"] as? Int ?? 0
+                monitorText = "الجهاز: \(model)\nAndroid: \(android) (API \(sdk))\nIP: \(address)\nRAM: \(free) / \(total) MB متاحة\nمدة التشغيل: \(uptime / 3600) ساعة"
+            }
+        }.resume()
+    }
+
+    private func send(_ command: String, extra: [String: String] = [:]) {
         let cleanIP = ip.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanPIN = pin.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -278,7 +375,9 @@ struct RemoteView: View {
         request.timeoutInterval = 5
         request.setValue(cleanPIN, forHTTPHeaderField: "X-Haider-Token")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: ["key": command])
+        var payload = extra
+        payload["key"] = command
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
 
         isSending = true
         status = "جاري إرسال الأمر..."
@@ -342,4 +441,14 @@ final class ReceiverDiscovery: ObservableObject {
         connection?.cancel()
         connection = nil
     }
+}
+
+ 
+private struct RemoteApp: Codable, Identifiable {
+    let name: String
+    let package: String
+    var id: String { package }
+}
+private struct AppListResponse: Codable {
+    let apps: [RemoteApp]
 }
