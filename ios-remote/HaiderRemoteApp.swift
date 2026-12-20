@@ -419,7 +419,9 @@ final class ReceiverDiscovery: ObservableObject {
                 return false
             }) else { return }
             let conn = NWConnection(to: result.endpoint, using: .tcp)
-            self.connection = conn
+            Task { @MainActor in
+                self.connection = conn
+            }
             conn.stateUpdateHandler = { [weak self, weak conn] state in
                 guard let self, let conn, case .ready = state,
                       let path = conn.currentPath,
